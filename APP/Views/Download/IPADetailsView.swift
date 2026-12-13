@@ -132,7 +132,7 @@ struct IPADetailsView: View {
     @StateObject private var model = IPADetailsModel()
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Group {
                 if let details = model.details {
                     content(details)
