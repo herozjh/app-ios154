@@ -54,7 +54,7 @@ struct DecryptedFilesView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 if items.isEmpty {
                     VStack(spacing: 10) {
