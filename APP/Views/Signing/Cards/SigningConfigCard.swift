@@ -71,17 +71,6 @@ struct SigningConfigCard: SwiftUI.View {
     @State private var collapsedGroups: Set<SigningConfigGroup> = [.advanced, .entitlements, .customize]
     @State private var iconPreview: UIImage?
 
-    @available(iOS 16.0, *)
-    private var ios16_photoItem: PhotosPickerItem? {
-        get {
-            ios16_photoItemStorage as? PhotosPickerItem
-        }
-        set {
-            ios16_photoItemStorage = newValue
-        }
-    }
-    @State private var ios16_photoItemStorage: Any? = nil
-
     var body: some SwiftUI.View {
         SigningSectionCard(
             title: "sign_config_section".localized,
@@ -107,26 +96,6 @@ struct SigningConfigCard: SwiftUI.View {
         }
         .onChange(of: customization.iconData) { newValue in
             iconPreview = Self.previewImage(from: newValue)
-        }
-        .ifAvailable(iOS: 16.0) { view in
-            view
-                .onChange(of: ios16_photoItem) { newValue in
-                    guard let newValue else { return }
-                    Task {
-                        let data = try? await newValue.loadTransferable(type: Data.self)
-                        await MainActor.run {
-                            self.ios16_photoItemStorage = nil
-                            guard let data, Self.previewImage(from: data) != nil else {
-                                AppPresenter.shared.present(alert: AppAlert(
-                                    title: "sign_error_title".localized,
-                                    message: "sign_customize_icon_failed".localized
-                                ))
-                                return
-                            }
-                            customization.iconData = data
-                        }
-                    }
-                }
         }
     }
 
@@ -545,7 +514,7 @@ struct SigningConfigCard: SwiftUI.View {
             }
 
             HStack(spacing: 6) {
-                PhotosPicker(selection: $photoItem, matching: .images) {
+                Button(action: onPickIconFromFiles) {
                     chip(icon: "photo", title: "sign_customize_icon_photos".localized)
                 }
                 .buttonStyle(.plain)
@@ -558,7 +527,6 @@ struct SigningConfigCard: SwiftUI.View {
                 if customization.iconData != nil {
                     Button {
                         customization.iconData = nil
-                        photoItem = nil
                     } label: {
                         chip(icon: "xmark", title: "sign_customize_icon_clear".localized)
                     }
