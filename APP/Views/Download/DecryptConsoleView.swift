@@ -124,8 +124,8 @@ struct DecryptConsoleView: SwiftUI.View {
                     .numericTextTransition(progress)
                     .font(.system(size: 20, weight: .heavy, design: .monospaced))
                     .foregroundStyle(LinearGradient(colors: [accentColor, .cyan], startPoint: .top, endPoint: .bottom))
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: percentText)
+                    .compatNumericTextTransition(0)
+                    .compatSnappyAnimation(percentText)
                 Text("\( "dc_stat_elapsed".localized ) \(elapsedText)")
                     .font(.system(size: 8, design: .monospaced))
                     .foregroundStyle(.secondary)
@@ -203,7 +203,7 @@ struct DecryptConsoleView: SwiftUI.View {
                 Text(value)
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
                     .foregroundStyle(.primary)
-                    .contentTransition(.numericText())
+                    .compatNumericTextTransition(0)
             }
             Text(title)
                 .font(.app(size: 7.5, weight: .medium))
@@ -355,7 +355,7 @@ struct DecryptConsoleView: SwiftUI.View {
                         }
                         .frame(height: 170)
                         .textSelection(.enabled)
-                        .onChange(of: log.lines.count) { 
+                        .onChange(of: log.lines.count) { _ in
                             withAnimation(.easeOut(duration: 0.12)) {
                                 proxy.scrollTo(bottomAnchor, anchor: .bottom)
                             }
