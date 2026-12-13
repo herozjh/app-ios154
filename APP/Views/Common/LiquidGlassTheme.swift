@@ -333,7 +333,7 @@ extension View {
     
     func glassListBackground() -> some View {
         self
-            .scrollContentBackground(.hidden)
+            .compatScrollContentBackgroundHidden()
             .background {
                 LiquidGlassBackdrop()
                     .ignoresSafeArea()
