@@ -118,7 +118,7 @@ struct SigningTargetSelectionSheet: View {
                 selected = ["."]
             }
         }
-        .presentationDetents([.large])
+        .compatPresentationDetents([.large])
     }
 
     private func targetRow(_ target: SigningTarget) -> some SwiftUI.View {
