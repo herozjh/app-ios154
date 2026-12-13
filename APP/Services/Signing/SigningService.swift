@@ -887,7 +887,7 @@ final class SigningSession: ObservableObject {
         guard percent != islandPercent || phase != islandPhase else { return }
         islandPercent = percent
         islandPhase = phase
-        IslandActivityManager.shared.start(
+        LiveActivityCompat.startDownload(
             key: key,
             kind: IslandTaskKind.sign,
             title: islandTitle,
@@ -913,7 +913,7 @@ final class SigningSession: ObservableObject {
             outputURL = output
             append("done  \(output.lastPathComponent)", level: .success)
             if let key {
-                IslandActivityManager.shared.finish(key: key, detail: output.lastPathComponent)
+                LiveActivityCompat.finishDownload(key: key, detail: output.lastPathComponent)
             }
         } else {
             let message = error?.localizedDescription ?? "sign_err_unknown".localized
@@ -928,7 +928,7 @@ final class SigningSession: ObservableObject {
             SoundEffects.play(cancelled ? .fall : .alert)
             append("failed  \(message)", level: .failure)
             if let key {
-                IslandActivityManager.shared.fail(
+                LiveActivityCompat.failDownload(
                     key: key,
                     reason: message,
                     cancelled: outcome == .cancelled
