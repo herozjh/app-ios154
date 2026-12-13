@@ -182,6 +182,7 @@ func withTimeout<T>(seconds: Double, operation: @escaping @Sendable () async thr
     }
 }
 
+@available(iOS 16.0, *)
 struct FlowLayout: Layout {
     var spacing: CGFloat = 10
 
@@ -223,7 +224,7 @@ struct FlowLayout: Layout {
 }
 
 final class ScrollVelocityTracker: ObservableObject {
-    @Published private var isFast = false
+    @Published var isFast = false
     private var lastOffset: CGFloat = 0
     private var lastTime: CFTimeInterval = CACurrentMediaTime()
     private var lastFlip: CFTimeInterval = 0
@@ -1058,7 +1059,7 @@ struct SearchView: SwiftUI.View {
                     }
                     .padding(.horizontal, 24)
 
-                    FlowLayout(spacing: 10) {
+                    CompatFlowLayout(spacing: 10) {
                         ForEach(searchHistory, id: \.self) { history in
                             HStack(spacing: 6) {
                                 Button {
@@ -1119,7 +1120,7 @@ struct SearchView: SwiftUI.View {
                         }
                         .buttonStyle(.plain)
                     }
-                    FlowLayout(spacing: 8) {
+                    CompatFlowLayout(spacing: 8) {
                         ForEach(searchSuggestions, id: \.self) { suggestion in
                             Button {
                                 searchKey = suggestion
@@ -1504,7 +1505,7 @@ struct SearchView: SwiftUI.View {
 
         Task {
             let accountCountry = self.appStore.selectedAccount?.countryCode
-                ?? Locale.current.region?.identifier
+                ?? Locale.current.regionCode
                 ?? "US"
 
             var targetApp = app
@@ -2251,7 +2252,7 @@ struct SearchView: SwiftUI.View {
         guard !input.isEmpty else { return }
         SoundEffects.play(.scan)
         let region = appStore.selectedAccount?.countryCode
-            ?? Locale.current.region?.identifier
+            ?? Locale.current.regionCode
             ?? "US"
 
         if let trackId = Int(input), trackId > 0 {
@@ -2281,7 +2282,7 @@ struct SearchView: SwiftUI.View {
     private func openTrackId(_ trackId: Int) {
         guard trackId > 0 else { return }
         let regions = appStore.selectedAccount?.countryCode
-            ?? Locale.current.region?.identifier
+            ?? Locale.current.regionCode
             ?? "US"
         Task {
             var result = await Self.lookupAcrossRegions(trackId: trackId, accountRegion: regions)
