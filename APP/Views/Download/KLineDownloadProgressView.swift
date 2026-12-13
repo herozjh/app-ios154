@@ -63,7 +63,7 @@ struct KLineDownloadProgressView: View {
                 Text(progressText)
                     .font(.system(size: 12.5, weight: .bold, design: .monospaced))
                     .foregroundStyle(color)
-                    .contentTransition(.numericText())
+                    .compatNumericTextTransition(0)
             }
 
             HeartbeatTracePanel(
