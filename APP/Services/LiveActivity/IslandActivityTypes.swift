@@ -4,6 +4,7 @@ import Foundation
 import os
 import WidgetKit
 
+@available(iOS 16.1, *)
 struct IslandAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         var title: String
@@ -14,10 +15,10 @@ struct IslandAttributes: ActivityAttributes {
         var status: String
         var staleDate: Date?
         var curve: IslandCurveSnapshot? = nil
-        
+
         var progressBarStart: Date? = nil
         var progressBarEnd: Date? = nil
-        
+
         var iconFile: String? = nil
 
         var isFinished: Bool {
@@ -277,7 +278,7 @@ enum IslandIconStore {
         let url = URL(string: iconURLString)
         Task.detached(priority: .utility) {
             defer {
-                _ = inflightState.withLock { $0.paths.remove(path) }
+                _ = inflightLock.withLock { inflightState.paths.remove(path) != nil }
             }
             guard let url else { return }
             var request = URLRequest(url: url)
@@ -294,9 +295,9 @@ enum IslandIconStore {
 
     
     private static func sweepIfNeeded() {
-        let shouldSweep = inflightState.withLock { state -> Bool in
-            let should = Date().timeIntervalSince(state.lastSweepAt) > sweepInterval
-            if should { state.lastSweepAt = Date() }
+        let shouldSweep = inflightLock.withLock { () -> Bool in
+            let should = Date().timeIntervalSince(inflightState.lastSweepAt) > sweepInterval
+            if should { inflightState.lastSweepAt = Date() }
             return should
         }
         guard shouldSweep,
@@ -354,5 +355,8 @@ struct IslandProgressBar: View {
         .frame(height: height)
         .animation(.linear(duration: 0.25), value: progress)
         .accessibilityHidden(true)
+    }
+}
+n(true)
     }
 }
