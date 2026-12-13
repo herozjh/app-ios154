@@ -31,7 +31,7 @@ struct PurchasedView: View {
                 hint("please_login_first".localized, systemImage: "person.crop.circle.badge.exclamationmark")
             }
         }
-        .toolbar(onClose == nil ? .hidden : .visible, for: .navigationBar)
+        .compatToolbarNavigationBarHidden(onClose == nil)
             .task(id: appStore.selectedAccount?.email) {
                 if let account = appStore.selectedAccount {
                     await load(account)
