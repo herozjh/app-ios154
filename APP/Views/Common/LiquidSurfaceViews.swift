@@ -9,6 +9,7 @@ enum HDRSupport {
     }
 
     static var isDisplayCapable: Bool {
+        guard #available(iOS 16.0, *) else { return false }
         let screen = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .compactMap(\.screen)
