@@ -1618,10 +1618,10 @@ struct DownloadCardView: SwiftUI.View {
                 startGenieEmerge(attempts: 4)
             }
         }
-        .onChange(of: request.localFilePath) { 
+        .onChange(of: request.localFilePath) { _ in
             fileSizeText = request.localFilePath.flatMap { getFileSize(path: $0) }
         }
-        .onChange(of: isRowExpanded) { 
+        .onChange(of: isRowExpanded) { _ in
             syncExpansionState()
         }
         .onDisappear {
