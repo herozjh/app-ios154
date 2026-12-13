@@ -16,7 +16,6 @@ struct DeviceAuthorizationView: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 14)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .navigationTitle("设备授权")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
