@@ -63,7 +63,7 @@ struct SourceFileViewerView: View {
         .navigationTitle(fileName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if case .loaded(let file) = phase, file.kind == .text {
+            if let file = loadedFile, file.kind == .text {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         copyAll(file)
@@ -75,7 +75,7 @@ struct SourceFileViewerView: View {
                     .accessibilityValue(copied ? "source_browser_copied".localized : "")
                 }
             }
-            if case .loaded = phase {
+            if loadedFile != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Link(destination: SourceBrowserService.fileWebURL(path: path, ref: ref)) {
                         Image(systemName: "safari")
@@ -88,6 +88,11 @@ struct SourceFileViewerView: View {
         .task(id: "\(ref)#\(path)") {
             await load()
         }
+    }
+
+    private var loadedFile: SourceFile? {
+        if case .loaded(let file) = phase { return file }
+        return nil
     }
 
     @ViewBuilder
