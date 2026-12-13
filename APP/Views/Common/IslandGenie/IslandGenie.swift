@@ -316,7 +316,8 @@ enum IslandGenie {
     }
 
     private static var hasLiveActivity: Bool {
-        !Activity<IslandAttributes>.activities.isEmpty
+        guard #available(iOS 16.1, *) else { return false }
+        return !Activity<IslandAttributes>.activities.isEmpty
             || !Activity<DecryptActivityAttributes>.activities.isEmpty
             || !Activity<InstallActivityAttributes>.activities.isEmpty
     }
