@@ -3,6 +3,7 @@ import Foundation
 import os
 
 @MainActor
+@available(iOS 16.1, *)
 final class DecryptActivityManager {
     static let shared = DecryptActivityManager()
 
@@ -221,6 +222,7 @@ final class DecryptActivityManager {
 }
 
 @MainActor
+@available(iOS 16.1, *)
 final class InstallActivityManager {
     static let shared = InstallActivityManager()
 
