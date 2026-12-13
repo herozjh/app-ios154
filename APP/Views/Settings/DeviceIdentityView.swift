@@ -9,7 +9,7 @@ struct DeviceIdentityView: View {
     @State private var status: String?
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 6) {
