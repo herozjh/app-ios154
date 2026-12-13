@@ -1,4 +1,3 @@
-import Observation
 import SwiftUI
 import UIKit
 import QuartzCore
@@ -223,18 +222,17 @@ struct FlowLayout: Layout {
     }
 }
 
-@Observable
-final class ScrollVelocityTracker {
-    @ObservationIgnored private var lastOffset: CGFloat = 0
-    @ObservationIgnored private var lastTime: CFTimeInterval = CACurrentMediaTime()
-    @ObservationIgnored private var lastFlip: CFTimeInterval = 0
-    @ObservationIgnored private var lastSettle: CFTimeInterval = 0
-    @ObservationIgnored private var sessionStart: CFTimeInterval = 0
-    @ObservationIgnored private var fastStreak = 0
-    @ObservationIgnored private var slowStreak = 0
-    private(set) var isFast = false
+final class ScrollVelocityTracker: ObservableObject {
+    @Published private var isFast = false
+    private var lastOffset: CGFloat = 0
+    private var lastTime: CFTimeInterval = CACurrentMediaTime()
+    private var lastFlip: CFTimeInterval = 0
+    private var lastSettle: CFTimeInterval = 0
+    private var sessionStart: CFTimeInterval = 0
+    private var fastStreak = 0
+    private var slowStreak = 0
 
-    @ObservationIgnored private lazy var settleTimer: DispatchSourceTimer = {
+    private lazy var settleTimer: DispatchSourceTimer = {
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(deadline: .distantFuture)
         timer.setEventHandler { [weak self] in
@@ -344,7 +342,7 @@ struct SearchView: SwiftUI.View {
     @State var isLoadingVersions = false
     @State var versionError: String?
     var body: some SwiftUI.View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack {
                 LiquidGlassBackdrop()
                     .environmentObject(themeManager)
@@ -359,8 +357,7 @@ struct SearchView: SwiftUI.View {
                         .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "scroll"))
                     }
                     .modifier(ScrollOffsetObserver(tracker: scrollTracker))
-                    .scrollDismissesKeyboard(.immediately)
-                    .scrollBounceBehavior(.basedOnSize)
+                    .compatScrollDismissesKeyboard(.immediately)
                     .coordinateSpace(name: "scroll")
                     .glassScrollEdge()
                     .refreshable {
@@ -382,7 +379,7 @@ struct SearchView: SwiftUI.View {
             .modifier(FastScrollEnvironment(tracker: scrollTracker))
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar(.hidden, for: .navigationBar)
+            .compatToolbarNavigationBarHidden(true)
             .sheet(isPresented: $showVersionPicker) {
                 versionPickerSheet
                     .environmentObject(appStore)
@@ -645,7 +642,7 @@ struct SearchView: SwiftUI.View {
         VStack(spacing: 16) {
             HStack {
                 Text("legacy_apps_delisted".localized)
-                    .font(.title3.bold())
+                    .font(.title3.weight(.semibold))
                     .foregroundColor(themeManager.textPrimary)
                 Spacer()
                 Text("\(legacyResults.count)")
@@ -1036,7 +1033,7 @@ struct SearchView: SwiftUI.View {
                             .foregroundColor(themeManager.textSecondary)
 
                         Text("\(searchHistory.count)")
-                            .font(.caption2.bold())
+                            .font(.caption2.weight(.semibold))
                             .foregroundColor(themeManager.textSecondary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
@@ -1785,8 +1782,8 @@ struct SearchView: SwiftUI.View {
                 .padding(.bottom, 16)
             }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        .compatPresentationDetents([.large])
+        .compatPresentationDragIndicator(.visible)
     }
 
     var loadingVersionsView: some SwiftUI.View {
