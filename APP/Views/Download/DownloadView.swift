@@ -1287,68 +1287,83 @@ struct DownloadView: SwiftUI.View {
         vm.syncDownloadStatus()
     }
 
+    @ViewBuilder
+    private var downloadListEmptyState: some SwiftUI.View {
+        emptyStateView
+            .scaleEffect(animateCards ? 1 : 0.9)
+            .opacity(animateCards ? 1 : 0)
+            .animation(.spring().delay(0.1), value: animateCards)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            .padding(.top, 40)
+    }
+
+    @ViewBuilder
+    private func downloadRow(_ request: DownloadRequest, index: Int) -> some SwiftUI.View {
+        DownloadCardView(
+            request: request,
+            expandedRequestIDs: $expandedRequestIDs,
+            isFocused: focusedRequestID == request.id,
+            onOpenDetails: { openDetails(for: request) },
+            onShare: { presentShare($0) }
+        )
+        .scaleEffect(animateCards ? 1 : 0.9)
+        .opacity(animateCards ? 1 : 0)
+        .animation(Animation.spring().delay(Double(index) * 0.1), value: animateCards)
+        .animation(nil, value: scrollTracker.isFast)
+        .id(request.id)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            downloadSwipeActions(for: request)
+        }
+    }
+
+    @ViewBuilder
+    private func downloadSwipeActions(for request: DownloadRequest) -> some SwiftUI.View {
+        if !expandedRequestIDs.contains(request.id) {
+            if request.runtime.status == .completed,
+               let localFilePath = request.localFilePath,
+               FileManager.default.fileExists(atPath: localFilePath) {
+                Button {
+                    presentShare(URL(fileURLWithPath: localFilePath))
+                } label: {
+                    Label("share".localized, systemImage: "square.and.arrow.up")
+                }
+                .tint(.blue)
+
+                Button {
+                    presentSaveLocal(URL(fileURLWithPath: localFilePath))
+                } label: {
+                    Label("save".localized, systemImage: "folder.badge.plus")
+                }
+                .tint(.green)
+            }
+
+            Button {
+                if Self.decryptedOutputURLs(for: request).isEmpty {
+                    IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
+                    deleteDownload(request)
+                } else {
+                    requestDelete(request)
+                }
+            } label: {
+                Label("delete".localized, systemImage: "trash")
+            }
+            .tint(.red)
+        }
+    }
+
     var downloadManagementSegmentView: some SwiftUI.View {
         ScrollViewReader { proxy in
         List {
             Group {
                 if vm.downloadRequests.isEmpty {
-                    emptyStateView
-                        .scaleEffect(animateCards ? 1 : 0.9)
-                        .opacity(animateCards ? 1 : 0)
-                        .animation(.spring().delay(0.1), value: animateCards)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                        .listRowSeparator(.hidden)
-                        .padding(.top, 40)
+                    downloadListEmptyState
                 } else {
                     ForEach(Array(vm.sortedDownloadRequests.enumerated()), id: \.element.id) { index, request in
-                        DownloadCardView(
-                            request: request,
-                            expandedRequestIDs: $expandedRequestIDs,
-                            isFocused: focusedRequestID == request.id,
-                            onOpenDetails: { openDetails(for: request) },
-                            onShare: { presentShare($0) }
-                        )
-                        .scaleEffect(animateCards ? 1 : 0.9)
-                        .opacity(animateCards ? 1 : 0)
-                        .animation(Animation.spring().delay(Double(index) * 0.1), value: animateCards)
-                        .animation(nil, value: scrollTracker.isFast)
-                        .id(request.id)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if !expandedRequestIDs.contains(request.id) {
-                                if request.runtime.status == .completed,
-                                   let localFilePath = request.localFilePath,
-                                   FileManager.default.fileExists(atPath: localFilePath) {
-                                    Button {
-                                        presentShare(URL(fileURLWithPath: localFilePath))
-                                    } label: {
-                                        Label("share".localized, systemImage: "square.and.arrow.up")
-                                    }
-                                    .tint(.blue)
-
-                                    Button {
-                                        presentSaveLocal(URL(fileURLWithPath: localFilePath))
-                                    } label: {
-                                        Label("save".localized, systemImage: "folder.badge.plus")
-                                    }
-                                    .tint(.green)
-                                }
-
-                                Button {
-                                    if Self.decryptedOutputURLs(for: request).isEmpty {
-                                        IslandGenie.swallow(id: "download-\(request.id)", cornerRadius: 14, showsIsland: true)
-                                        deleteDownload(request)
-                                    } else {
-                                        requestDelete(request)
-                                    }
-                                } label: {
-                                    Label("delete".localized, systemImage: "trash")
-                                }
-                                .tint(.red)
-                            }
-                        }
+                        downloadRow(request, index: index)
                     }
                 }
             }
