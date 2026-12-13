@@ -49,7 +49,7 @@ class GlobalInstallationManager: ObservableObject, @unchecked Sendable {
         guard !isAnyInstalling else { return false }
         isAnyInstalling = true
         currentInstallingRequestId = requestId
-        InstallActivityManager.shared.start(
+        LiveActivityCompat.startInstall(
             key: IslandTaskKey.install(requestId),
             title: title.isEmpty ? "install".localized : title,
             step: "install_stage_preparing".localized
@@ -58,7 +58,7 @@ class GlobalInstallationManager: ObservableObject, @unchecked Sendable {
     }
 
     func updateInstallationStep(for requestId: UUID, step: String) {
-        InstallActivityManager.shared.update(key: IslandTaskKey.install(requestId), step: step)
+        LiveActivityCompat.updateInstall(key: IslandTaskKey.install(requestId), step: step)
     }
 
     func finishInstallation() {
@@ -66,7 +66,7 @@ class GlobalInstallationManager: ObservableObject, @unchecked Sendable {
         isAnyInstalling = false
         currentInstallingRequestId = nil
         if let pending {
-            InstallActivityManager.shared.finish(
+            LiveActivityCompat.finishInstall(
                 key: IslandTaskKey.install(pending),
                 detail: "install_handed_off".localized
             )
@@ -77,7 +77,7 @@ class GlobalInstallationManager: ObservableObject, @unchecked Sendable {
         if currentInstallingRequestId == requestId || currentInstallingRequestId == nil {
             isAnyInstalling = false
             currentInstallingRequestId = nil
-            InstallActivityManager.shared.finish(
+            LiveActivityCompat.finishInstall(
                 key: IslandTaskKey.install(requestId),
                 detail: "install_handed_off".localized
             )
@@ -89,7 +89,7 @@ class GlobalInstallationManager: ObservableObject, @unchecked Sendable {
             isAnyInstalling = false
             currentInstallingRequestId = nil
         }
-        InstallActivityManager.shared.fail(
+        LiveActivityCompat.failInstall(
             key: IslandTaskKey.install(requestId),
             reason: reason
         )
@@ -889,7 +889,7 @@ struct DownloadView: SwiftUI.View {
             }
         }
         .modifier(FastScrollEnvironment(tracker: scrollTracker))
-        .toolbar(.hidden, for: .navigationBar)
+        .compatToolbarNavigationBarHidden(true)
         .overlay(
             FloatingThemeSelector(isPresented: $showThemeSelector)
         )
@@ -965,7 +965,7 @@ struct DownloadView: SwiftUI.View {
             DecryptedFilesView()
                 .environmentObject(themeManager)
         case .decryptTool:
-            NavigationStack {
+            CompatNavigationStack {
                 DecryptView()
                     .environmentObject(themeManager)
                     .environmentObject(tabBarStyleManager)
@@ -1356,14 +1356,14 @@ struct DownloadView: SwiftUI.View {
         }
         .modifier(ScrollOffsetObserver(tracker: scrollTracker))
         .listStyle(.plain)
-        .scrollContentBackground(.hidden)
+        .compatScrollContentBackgroundHidden()
         .background(Color.clear)
         .coordinateSpace(name: "downloadScroll")
         .refreshable {
             vm.syncDownloadStatus()
             SoundEffects.play(.refresh)
         }
-        .onChange(of: taskFocus.downloadID) { _, id in
+        .onChange(of: taskFocus.downloadID) { id in
             focusDownload(id, proxy: proxy)
         }
         .onAppear {
@@ -1631,7 +1631,7 @@ struct DownloadCardView: SwiftUI.View {
             connectionSheet
         }
         .sheet(isPresented: $showDiagnostics) {
-            NavigationStack {
+            CompatNavigationStack {
                 DiagnosticsView()
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
@@ -1641,7 +1641,7 @@ struct DownloadCardView: SwiftUI.View {
             }
             .environmentObject(themeManager)
         }
-        .onChange(of: showConnectionsSheet) { _, presented in
+        .onChange(of: showConnectionsSheet) { presented in
             if !presented {
                 UnifiedDownloadManager.shared.saveDownloadTasks()
             }
@@ -1819,7 +1819,7 @@ struct DownloadCardView: SwiftUI.View {
     }
 
     private var connectionSheet: some SwiftUI.View {
-        NavigationStack {
+        CompatNavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 10) {
                     Image(systemName: "bolt.horizontal.fill")
@@ -1858,8 +1858,8 @@ struct DownloadCardView: SwiftUI.View {
                 }
             }
         }
-        .presentationDetents([.height(320)])
-        .presentationDragIndicator(.visible)
+        .compatPresentationDetents([.height(320)])
+        .compatPresentationDragIndicator(.visible)
     }
 
     private var topSection: some SwiftUI.View {
