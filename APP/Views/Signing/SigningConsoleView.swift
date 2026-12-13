@@ -88,7 +88,7 @@ struct SigningConsoleView: SwiftUI.View {
         .contentShape(RoundedRectangle(cornerRadius: AppCorner.r(16), style: .continuous))
         .onTapGesture { }
         .onAppear { syncAnimations() }
-        .onChange(of: session.outcome) { syncAnimations() }
+        .onChange(of: session.outcome) { _ in syncAnimations() }
         .onDisappear { stopAnimations() }
     }
 
@@ -147,8 +147,8 @@ struct SigningConsoleView: SwiftUI.View {
                     .numericTextTransition(progress)
                     .font(.system(size: 20, weight: .heavy, design: .monospaced))
                     .foregroundStyle(LinearGradient(colors: [.cyan, .blue], startPoint: .top, endPoint: .bottom))
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: percentText)
+                    .compatNumericTextTransition(0)
+                    .compatSnappyAnimation(percentText)
                 Text("\( "sign_elapsed".localized ) \(elapsedText)")
                     .font(.system(size: 8, design: .monospaced))
                     .foregroundStyle(.secondary)
@@ -364,7 +364,7 @@ struct SigningConsoleView: SwiftUI.View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .textSelection(.enabled)
-                .onChange(of: session.lines.count) { _, _ in
+                .onChange(of: session.lines.count) { _ in
                     withAnimation(.easeOut(duration: 0.12)) {
                         proxy.scrollTo(bottomAnchor, anchor: .bottom)
                     }
