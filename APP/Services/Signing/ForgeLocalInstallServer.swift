@@ -85,7 +85,7 @@ final class LocalInstallServer: @unchecked Sendable {
         var didDeliverIPA = false
     }
 
-    private let state = OSAllocatedUnfairLock(initialState: State())
+    private let state = CompatUnfairLock(initialState: State())
     let installToken: String = {
         var bytes = [UInt8](repeating: 0, count: 16)
         _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
