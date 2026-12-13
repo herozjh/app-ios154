@@ -191,10 +191,17 @@ struct APPWidgetLiveActivity: Widget {
     private func systemProgressBar(state: IslandAttributes.ContentState, tint: Color) -> some SwiftUI.View {
         if let start = state.progressBarStart, let end = state.progressBarEnd,
            end > start, state.status == "running" {
-            ProgressView(timerInterval: start...end, countsDown: false)
-                .progressViewStyle(.linear)
-                .tint(tint)
-                .frame(maxWidth: .infinity)
+            if #available(iOSApplicationExtension 16.0, *) {
+                ProgressView(timerInterval: start...end, countsDown: false)
+                    .progressViewStyle(.linear)
+                    .tint(tint)
+                    .frame(maxWidth: .infinity)
+            } else {
+                ProgressView(value: state.progress)
+                    .progressViewStyle(.linear)
+                    .tint(tint)
+                    .frame(maxWidth: .infinity)
+            }
         } else {
             ProgressView(value: state.progress)
                 .progressViewStyle(.linear)
@@ -360,9 +367,18 @@ private struct PlayerCard: View {
             }
             if let start = state.progressBarStart, let end = state.progressBarEnd,
                end > start, state.status == "running" {
-                ProgressView(timerInterval: start...end, countsDown: false)
-                    .progressViewStyle(.linear)
-                    .tint(state.status == "paused" ? .orange : .blue)
+                if #available(iOSApplicationExtension 16.0, *) {
+                    ProgressView(timerInterval: start...end, countsDown: false)
+                        .progressViewStyle(.linear)
+                        .tint(state.status == "paused" ? .orange : .blue)
+                } else {
+                    IslandProgressBar(
+                        progress: state.progress,
+                        tint: state.status == "paused" ? .orange : .blue,
+                        height: 8,
+                        track: .white.opacity(0.22)
+                    )
+                }
             } else {
                 IslandProgressBar(
                     progress: state.progress,
@@ -512,10 +528,12 @@ private struct LockScreenCard: View {
 extension View {
     @ViewBuilder
     func numericProgressTransition(_ value: Double) -> some View {
-        if #available(iOS 17.0, *) {
+        if #available(iOSApplicationExtension 17.0, *) {
             self.contentTransition(.numericText(value: value))
-        } else {
+        } else if #available(iOSApplicationExtension 16.0, *) {
             self.contentTransition(.numericText())
+        } else {
+            self
         }
     }
 }
