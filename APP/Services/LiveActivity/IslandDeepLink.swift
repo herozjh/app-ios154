@@ -54,7 +54,7 @@ enum IslandDeepLink {
             guard let key else { return }
             withDownloadRequest(key: key) { request in
                 UnifiedDownloadManager.shared.pauseDownload(request: request)
-                IslandActivityManager.shared.update(
+                LiveActivityCompat.updateDownload(
                     key: IslandTaskKey.download(request.id),
                     phase: "download_paused".localized,
                     detail: "",
@@ -116,7 +116,7 @@ enum IslandDeepLink {
 
     private static func cancelTask(key: String?) {
         guard let key else {
-            IslandActivityManager.shared.endAll()
+            LiveActivityCompat.finishAll()
             return
         }
 
@@ -129,14 +129,14 @@ enum IslandDeepLink {
 
         if key.hasPrefix("sign-") {
             if !SigningCancelCenter.shared.cancel(key) {
-                IslandActivityManager.shared.end(key: key)
+                LiveActivityCompat.endDownload(key: key)
             }
             return
         }
 
         if key.hasPrefix("decrypt-") {
             DecryptCoordinator.shared.cancel()
-            DecryptActivityManager.shared.fail(
+            LiveActivityCompat.failDecrypt(
                 key: key,
                 reason: "decrypt_state_cancelled".localized,
                 cancelled: true
@@ -144,7 +144,7 @@ enum IslandDeepLink {
             return
         }
 
-        IslandActivityManager.shared.end(key: key)
+        LiveActivityCompat.endDownload(key: key)
     }
 
     private static func islandKind(of key: String) -> String? {
