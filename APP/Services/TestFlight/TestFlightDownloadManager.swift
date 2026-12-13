@@ -356,7 +356,7 @@ final class TestFlightDownloadManager: ObservableObject {
                 lastError = error
                 if attempt == 1, Self.is503(error) {
                     transport.logStage("Apple ID 503, retry \(attempt)")
-                    try await Task.sleep(for: .seconds(1))
+                    try await Task.sleep(nanoseconds: 1_000_000_000)
                     continue
                 }
                 throw error
