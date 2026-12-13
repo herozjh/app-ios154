@@ -3,7 +3,7 @@ import UIKit
 import os
 
 private final class HexColorCache: @unchecked Sendable {
-    private let storage = OSAllocatedUnfairLock<[String: Color]>(initialState: [:])
+    private let storage = CompatUnfairLock<[String: Color]>(initialState: [:])
 
     func color(for key: String) -> Color? {
         storage.withLock { $0[key] }
