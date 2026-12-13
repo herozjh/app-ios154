@@ -142,19 +142,19 @@ struct TabbarView: View {
                 selectedTab = newValue
             }
         }
-        .onChange(of: themeManager.accentColor) { 
+        .onChange(of: themeManager.accentColor) { _ in
             updateTabBarAppearance()
         }
-        .onChange(of: themeManager.selectedTheme) {
+        .onChange(of: themeManager.selectedTheme) { _ in
             updateTabBarAppearance()
         }
-        .onChange(of: tabBarStyleManager.currentStyle) { 
+        .onChange(of: tabBarStyleManager.currentStyle) { _ in
             updateTabBarAppearance()
         }
-        .onChange(of: themeManager.useCustomBackground) { 
+        .onChange(of: themeManager.useCustomBackground) { _ in
             updateTabBarAppearance()
         }
-        .onChange(of: themeManager.liquidGlassEnabled) { 
+        .onChange(of: themeManager.liquidGlassEnabled) { _ in
             updateTabBarAppearance()
         }
     }
@@ -232,12 +232,14 @@ struct TabbarView: View {
 
     @ViewBuilder
     private func tabContent(for tab: TabEnum) -> some SwiftUI.View {
-        TabEnum.view(for: tab, themeManager: themeManager, tabBarStyleManager: tabBarStyleManager)
-            .toolbar(
-                usesFloatingTabBar ? .hidden : .visible,
-                for: .tabBar
-            )
-            .toolbarBackground(.hidden, for: .tabBar)
+        let base = TabEnum.view(for: tab, themeManager: themeManager, tabBarStyleManager: tabBarStyleManager)
+        if #available(iOS 16.0, *) {
+            base
+                .toolbar(usesFloatingTabBar ? .hidden : .visible, for: .tabBar)
+                .toolbarBackground(.hidden, for: .tabBar)
+        } else {
+            base
+        }
     }
 
     private func floatingHorizontalPadding(for width: CGFloat) -> CGFloat {
