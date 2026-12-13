@@ -265,7 +265,7 @@ struct CertificateImportSheet: View {
             }
         }
         .navigationViewStyle(.stack)
-        .presentationDetents([.medium])
+        .compatPresentationDetents([.medium])
     }
 
     private func field<Content: View>(title: String, placeholder: String, @ViewBuilder content: () -> Content) -> some View {
