@@ -52,7 +52,11 @@ struct ScrollOffsetObserver: ViewModifier {
 }
 
 struct FastScrollEnvironment: ViewModifier {
-    var tracker: ScrollVelocityTracker
+    @ObservedObject var tracker: ScrollVelocityTracker
+
+    nonisolated init(tracker: ScrollVelocityTracker) {
+        self._tracker = ObservedObject(wrappedValue: tracker)
+    }
 
     func body(content: Content) -> some View {
         content.environment(\.isFastScrolling, tracker.isFast)
