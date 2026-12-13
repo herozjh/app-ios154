@@ -69,8 +69,18 @@ struct SigningConfigCard: SwiftUI.View {
     let onPickIconFromFiles: () -> Void
 
     @State private var collapsedGroups: Set<SigningConfigGroup> = [.advanced, .entitlements, .customize]
-    @State private var photoItem: PhotosPickerItem?
     @State private var iconPreview: UIImage?
+
+    @available(iOS 16.0, *)
+    private var ios16_photoItem: PhotosPickerItem? {
+        get {
+            ios16_photoItemStorage as? PhotosPickerItem
+        }
+        set {
+            ios16_photoItemStorage = newValue
+        }
+    }
+    @State private var ios16_photoItemStorage: Any? = nil
 
     var body: some SwiftUI.View {
         SigningSectionCard(
@@ -95,25 +105,28 @@ struct SigningConfigCard: SwiftUI.View {
         .onAppear {
             iconPreview = Self.previewImage(from: customization.iconData)
         }
-        .onChange(of: customization.iconData) { _, newValue in
+        .onChange(of: customization.iconData) { newValue in
             iconPreview = Self.previewImage(from: newValue)
         }
-        .onChange(of: photoItem) { _, newValue in
-            guard let newValue else { return }
-            Task {
-                let data = try? await newValue.loadTransferable(type: Data.self)
-                await MainActor.run {
-                    photoItem = nil
-                    guard let data, Self.previewImage(from: data) != nil else {
-                        AppPresenter.shared.present(alert: AppAlert(
-                            title: "sign_error_title".localized,
-                            message: "sign_customize_icon_failed".localized
-                        ))
-                        return
+        .ifAvailable(iOS: 16.0) { view in
+            view
+                .onChange(of: ios16_photoItem) { newValue in
+                    guard let newValue else { return }
+                    Task {
+                        let data = try? await newValue.loadTransferable(type: Data.self)
+                        await MainActor.run {
+                            self.ios16_photoItemStorage = nil
+                            guard let data, Self.previewImage(from: data) != nil else {
+                                AppPresenter.shared.present(alert: AppAlert(
+                                    title: "sign_error_title".localized,
+                                    message: "sign_customize_icon_failed".localized
+                                ))
+                                return
+                            }
+                            customization.iconData = data
+                        }
                     }
-                    customization.iconData = data
                 }
-            }
         }
     }
 
