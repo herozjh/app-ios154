@@ -240,7 +240,8 @@ enum IslandIconStore {
         var lastSweepAt = Date.distantPast
     }
 
-    private static let inflightState = OSAllocatedUnfairLock(initialState: InflightState())
+    private static let inflightLock = NSLock()
+    private static var inflightState = InflightState()
 
     static func fileName(forKey key: String) -> String {
         "\(sanitized(key)).png"
@@ -272,13 +273,17 @@ enum IslandIconStore {
         if fm.fileExists(atPath: fileURL.path) { return }
         sweepIfNeeded()
         let path = fileURL.path
-        let isNew = inflightState.withLock { $0.paths.insert(path).inserted }
+        inflightLock.lock()
+        let isNew = inflightState.paths.insert(path).inserted
+        inflightLock.unlock()
         guard isNew else { return }
 
         let url = URL(string: iconURLString)
         Task.detached(priority: .utility) {
             defer {
-                _ = inflightLock.withLock { inflightState.paths.remove(path) != nil }
+                inflightLock.lock()
+                _ = inflightState.paths.remove(path)
+                inflightLock.unlock()
             }
             guard let url else { return }
             var request = URLRequest(url: url)
@@ -295,11 +300,10 @@ enum IslandIconStore {
 
     
     private static func sweepIfNeeded() {
-        let shouldSweep = inflightLock.withLock { () -> Bool in
-            let should = Date().timeIntervalSince(inflightState.lastSweepAt) > sweepInterval
-            if should { inflightState.lastSweepAt = Date() }
-            return should
-        }
+        inflightLock.lock()
+        let shouldSweep = Date().timeIntervalSince(inflightState.lastSweepAt) > sweepInterval
+        if shouldSweep { inflightState.lastSweepAt = Date() }
+        inflightLock.unlock()
         guard shouldSweep,
               let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
                 .appendingPathComponent(directoryName, isDirectory: true) else { return }
