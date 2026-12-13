@@ -107,7 +107,7 @@ struct SigningResultCard: SwiftUI.View {
         )
         .revealOnAppear()
         .onAppear(perform: loadIcon)
-        .onChange(of: output) { _, _ in loadIcon() }
+        .onChange(of: output) { _ in loadIcon() }
     }
 
     private func loadIcon() {
