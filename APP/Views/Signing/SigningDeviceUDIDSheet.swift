@@ -71,7 +71,7 @@ struct SigningDeviceUDIDSheet: View {
             }
         }
         .navigationViewStyle(.stack)
-        .presentationDetents([.large])
+        .compatPresentationDetents([.large])
     }
 
     private var statusCard: some SwiftUI.View {
