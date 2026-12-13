@@ -25,7 +25,7 @@ struct AccountAvatarButton: View {
             }
         }
         .onAppear { loadCustomAvatar() }
-        .onChange(of: appStore.selectedAccount?.email) { 
+        .onChange(of: appStore.selectedAccount?.email) { _ in
             loadCustomAvatar()
         }
         .sheet(isPresented: $showImagePicker) {
