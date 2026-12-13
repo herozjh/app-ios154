@@ -400,8 +400,8 @@ struct EntitlementSelectionSheet: View {
         } message: {
             Text(alertMessage)
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        .compatPresentationDetents([.large])
+        .compatPresentationDragIndicator(.visible)
     }
 
     private var header: some View {
