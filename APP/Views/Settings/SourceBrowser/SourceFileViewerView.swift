@@ -62,31 +62,34 @@ struct SourceFileViewerView: View {
         }
         .navigationTitle(fileName)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let file = loadedFile, file.kind == .text {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        copyAll(file)
-                    } label: {
-                        Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                            .font(.system(size: 15, weight: .semibold))
-                    }
-                    .accessibilityLabel("source_browser_copy".localized)
-                    .accessibilityValue(copied ? "source_browser_copied".localized : "")
-                }
-            }
-            if loadedFile != nil {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Link(destination: SourceBrowserService.fileWebURL(path: path, ref: ref)) {
-                        Image(systemName: "safari")
-                            .font(.system(size: 15, weight: .semibold))
-                    }
-                    .accessibilityLabel("source_browser_open_github".localized)
-                }
-            }
-        }
+        .toolbar { toolbox }
         .task(id: "\(ref)#\(path)") {
             await load()
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbox: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            if let file = loadedFile, file.kind == .text {
+                Button {
+                    copyAll(file)
+                } label: {
+                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                        .font(.system(size: 15, weight: .semibold))
+                }
+                .accessibilityLabel("source_browser_copy".localized)
+                .accessibilityValue(copied ? "source_browser_copied".localized : "")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if loadedFile != nil {
+                Link(destination: SourceBrowserService.fileWebURL(path: path, ref: ref)) {
+                    Image(systemName: "safari")
+                        .font(.system(size: 15, weight: .semibold))
+                }
+                .accessibilityLabel("source_browser_open_github".localized)
+            }
         }
     }
 
