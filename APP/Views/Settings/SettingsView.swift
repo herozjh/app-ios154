@@ -61,7 +61,7 @@ struct SettingsView: View {
     @State private var showDeviceIdentitySheet = false
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack {
                 LiquidGlassBackdrop()
                     .environmentObject(themeManager)
@@ -82,8 +82,7 @@ struct SettingsView: View {
                     .padding(.bottom, 28)
                     .modifier(ScrollOffsetReporter(tracker: scrollTracker, space: "settingsScroll"))
                 }
-                .scrollIndicators(.hidden)
-                .scrollBounceBehavior(.basedOnSize)
+                .compatScrollIndicatorsHidden()
                 .modifier(ScrollOffsetObserver(tracker: scrollTracker))
                 .coordinateSpace(name: "settingsScroll")
                     .glassScrollEdge()
@@ -104,7 +103,7 @@ struct SettingsView: View {
                     cachedIcons = AppIconView.getAllIconsFromFolder()
                 }
             }
-            .onChange(of: selectedColorHex) { _, newValue in
+            .onChange(of: selectedColorHex) { newValue in
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                     for window in windowScene.windows {
                         window.tintColor = UIColor(Color(hex: newValue))
@@ -522,7 +521,7 @@ extension SettingsView {
 
                         Slider(value: $soundVolume, in: 0...1)
                             .tint(themeManager.accentColor)
-                            .onChange(of: soundVolume) { _, newValue in
+                            .onChange(of: soundVolume) { newValue in
                                 SoundEffects.setVolume(newValue)
                             }
 
@@ -1470,7 +1469,7 @@ struct SettingsRowPressStyle: ButtonStyle {
             }
             .scaleEffect(scales && configuration.isPressed ? 0.988 : 1)
             .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { _, pressed in
+            .onChange(of: configuration.isPressed) { pressed in
                 if pressed, let sound {
                     SoundEffects.play(sound)
                 }
