@@ -410,7 +410,7 @@ final class DecryptInboxStore: ObservableObject {
         job.log.isExpanded = true
         job.resetFailures()
 
-        DecryptActivityManager.shared.start(
+        LiveActivityCompat.startDecrypt(
             key: IslandTaskKey.decrypt(job.id),
             title: job.displayName,
             step: "preparing".localized
@@ -427,7 +427,7 @@ final class DecryptInboxStore: ObservableObject {
                     job.log.consume(event)
                     if case .phase(let phase) = event {
                         Task { @MainActor in
-                            DecryptActivityManager.shared.update(
+                            LiveActivityCompat.updateDecrypt(
                                 key: IslandTaskKey.decrypt(job.id),
                                 step: phase
                             )
@@ -465,12 +465,12 @@ final class DecryptInboxStore: ObservableObject {
             }
 
             if job.state == .completed {
-                DecryptActivityManager.shared.finish(
+                LiveActivityCompat.finishDecrypt(
                     key: IslandTaskKey.decrypt(job.id),
                     detail: job.outputSizeText ?? ""
                 )
             } else {
-                DecryptActivityManager.shared.fail(
+                LiveActivityCompat.failDecrypt(
                     key: IslandTaskKey.decrypt(job.id),
                     reason: job.message ?? "",
                     cancelled: job.state == .cancelled
