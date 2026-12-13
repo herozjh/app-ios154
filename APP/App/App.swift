@@ -85,10 +85,10 @@ struct App: SwiftUI.App {
                 switch phase {
                 case .active:
                     IslandGenie.cancelAll()
-                    AppPresenceActivityManager.shared.sceneDidBecomeActive()
+                    LiveActivityCompat.sceneDidBecomeActive()
                     IslandLiveActivityIntentBridge.processPending()
                 case .inactive:
-                    AppPresenceActivityManager.shared.sceneWillResignActive()
+                    LiveActivityCompat.sceneWillResignActive()
                 case .background:
                     break
                 @unknown default:
