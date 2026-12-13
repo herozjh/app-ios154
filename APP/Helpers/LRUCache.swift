@@ -2,7 +2,7 @@ import Foundation
 import OrderedCollections
 import os
 
-private let lruSwapGate = OSAllocatedUnfairLock<UInt8>(initialState: 0)
+private let lruSwapGate = CompatUnfairLock<UInt8>(initialState: 0)
 
 final class LRUCache<Key: Hashable, Value>: @unchecked Sendable {
     static var noAutoEvict: Int? { nil }
@@ -12,10 +12,10 @@ final class LRUCache<Key: Hashable, Value>: @unchecked Sendable {
         var limit: Int?
     }
 
-    private let state: OSAllocatedUnfairLock<State>
+    private let state: CompatUnfairLock<State>
 
     init(maxSize: Int?) {
-        state = OSAllocatedUnfairLock(initialState: State(limit: maxSize))
+        state = CompatUnfairLock(initialState: State(limit: maxSize))
     }
 
     convenience init(capacity: Int = 100) {
