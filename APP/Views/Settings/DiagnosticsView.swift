@@ -312,7 +312,7 @@ struct DiagnosticsView: View {
     private func crashCard(_ text: String) -> some View {
         pageCard("上次崩溃记录", icon: "ladybug.fill") {
             HStack(spacing: 10) {
-                ShareLink(item: CrashLogger.fileURL) {
+                CompatShareLink(item: CrashLogger.fileURL) {
                     Text("分享")
                         .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(themeManager.accentForeground)
