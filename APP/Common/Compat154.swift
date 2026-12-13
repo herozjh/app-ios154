@@ -333,6 +333,18 @@ enum LiveActivityCompat {
     }
 }
 
+// MARK: - Keyboard dismiss modifier (iOS 15 safe)
+
+struct CompatKeyboardDismiss: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.scrollDismissesKeyboard(.immediately)
+        } else {
+            content
+        }
+    }
+}
+
 // MARK: - Flow layout (iOS 15 fallback)
 
 /// iOS 15-compatible flow layout. On iOS 16+ delegates to the real Layout,
