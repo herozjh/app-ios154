@@ -52,10 +52,10 @@ struct UpdateSheet: View {
             }
         }
         .navigationViewStyle(.stack)
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        .compatPresentationDetents([.large])
+        .compatPresentationDragIndicator(.visible)
         .onDisappear { downloader.cancel() }
-        .onChange(of: downloader.phase) { _, phase in
+        .onChange(of: downloader.phase) { phase in
             guard case .finished(let url) = phase else { return }
             shareItem = ShareFile(url: url)
         }
