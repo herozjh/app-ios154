@@ -28,14 +28,13 @@ extension View {
     @ViewBuilder
     func compatPresentationDetents(_ detents: Set<CompatSheetDetent>) -> some View {
         if #available(iOS 16.0, *) {
-            switch detents {
-            case [.large]:
+            if detents.contains(.large) {
                 presentationDetents([.large])
-            case [.medium]:
+            } else if detents.contains(.medium) {
                 presentationDetents([.medium])
-            case [.height(let height)]:
+            } else if let height = detents.compactMap({ if case .height(let h) = $0 { return h } else { return nil } }).first {
                 presentationDetents([.height(height)])
-            default:
+            } else {
                 self
             }
         } else {
@@ -98,12 +97,9 @@ extension View {
     }
 
     @ViewBuilder
+    @available(iOS 16.0, *)
     func compatScrollDismissesKeyboard(_ mode: ScrollDismissesKeyboardMode) -> some View {
-        if #available(iOS 16.0, *) {
-            scrollDismissesKeyboard(mode)
-        } else {
-            self
-        }
+        scrollDismissesKeyboard(mode)
     }
 }
 
@@ -334,5 +330,29 @@ enum LiveActivityCompat {
     static func finishAll() {
         guard #available(iOS 16.1, *) else { return }
         IslandActivityManager.shared.endAll()
+    }
+}
+
+// MARK: - Flow layout (iOS 15 fallback)
+
+/// iOS 15-compatible flow layout. On iOS 16+ delegates to the real Layout,
+/// on iOS 15 falls back to a horizontally scrolling row so content stays usable.
+struct CompatFlowLayout<Content: View>: View {
+    var spacing: CGFloat = 10
+    @ViewBuilder var content: () -> Content
+
+    init(spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> Content) {
+        self.spacing = spacing
+        self.content = content
+    }
+
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            FlowLayout(spacing: spacing) { content() }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: spacing) { content() }
+            }
+        }
     }
 }
