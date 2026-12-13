@@ -208,8 +208,8 @@ struct CertificateDetailSheet: View {
             }
         }
         .navigationViewStyle(.stack)
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        .compatPresentationDetents([.large])
+        .compatPresentationDragIndicator(.visible)
     }
 
     private var header: some SwiftUI.View {
