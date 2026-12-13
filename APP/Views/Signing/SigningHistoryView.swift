@@ -224,7 +224,6 @@ struct SigningHistoryView: View {
                                 Text("sign_history_hidden_title".localized)
                                     .font(.app(size: 9, weight: .bold))
                                     .foregroundStyle(themeManager.textSecondary)
-                                    .tracking(0.5)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.top, 4)
                                 ForEach(filteredHiddenRecords) { record in
