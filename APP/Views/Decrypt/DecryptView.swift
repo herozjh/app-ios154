@@ -32,9 +32,9 @@ struct DecryptView: SwiftUI.View {
                     }
                 }
                 .listStyle(.plain)
-                .scrollContentBackground(.hidden)
+                .compatScrollContentBackgroundHidden()
                 .background(Color.clear)
-                .onChange(of: taskFocus.decryptID) { _, id in
+                .onChange(of: taskFocus.decryptID) { id in
                     focusDecrypt(id, proxy: proxy)
                 }
                 .onAppear {
@@ -324,7 +324,7 @@ private struct DecryptJobCard: SwiftUI.View {
                 .animation(.easeInOut(duration: 0.25), value: isFocused)
                 .allowsHitTesting(false)
         )
-        .onChange(of: job.state) { _, newValue in
+        .onChange(of: job.state) { newValue in
             if newValue == .completed {
                 IslandGenie.pulse()
             }
