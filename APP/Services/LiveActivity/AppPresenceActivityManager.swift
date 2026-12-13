@@ -16,6 +16,7 @@ final class AppPresenceActivityManager {
     private let log = Logger(subsystem: "com.pxx917144686.App", category: "island")
 
     private init() {
+        guard #available(iOS 16.2, *) else { return }
         if let existing = Activity<IslandAttributes>.activities.first(where: { $0.attributes.kind == IslandTaskKind.app }) {
             activity = existing
             observeEnd(existing)
@@ -29,6 +30,7 @@ final class AppPresenceActivityManager {
     }
 
     private var hasRunningTask: Bool {
+        guard #available(iOS 16.2, *) else { return false }
         if Activity<IslandAttributes>.activities.contains(where: {
             $0.attributes.kind != IslandTaskKind.app
         }) {
@@ -52,6 +54,7 @@ final class AppPresenceActivityManager {
     }
 
     private func startIfPossible() {
+        guard #available(iOS 16.2, *) else { return }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         guard IslandSettings.shared.isVisible(IslandTaskKind.app) else { return }
         guard UIApplication.shared.applicationState != .background else { return }
@@ -87,6 +90,7 @@ final class AppPresenceActivityManager {
     func end() {
         observer?.cancel()
         observer = nil
+        guard #available(iOS 16.2, *) else { return }
         let stale = activity
         self.activity = nil
         for presence in Activity<IslandAttributes>.activities
