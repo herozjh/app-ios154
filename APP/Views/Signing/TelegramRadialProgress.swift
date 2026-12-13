@@ -105,7 +105,7 @@ struct TelegramRadialProgress: View {
                 }
             }
         }
-        .onChange(of: outcome) { _, newValue in
+        .onChange(of: outcome) { newValue in
             switch newValue {
             case .running:
                 reveal = false
