@@ -357,6 +357,3 @@ struct IslandProgressBar: View {
         .accessibilityHidden(true)
     }
 }
-n(true)
-    }
-}
