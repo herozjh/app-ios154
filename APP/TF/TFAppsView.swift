@@ -528,7 +528,7 @@ struct TFAppsWebSheet: View {
     @State private var reloadToken = 0
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             TFAppsView(webState: $webState, reloadToken: reloadToken)
                 .navigationTitle("TestFlight Apps")
                 .navigationBarTitleDisplayMode(.inline)
