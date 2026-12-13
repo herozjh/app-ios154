@@ -1066,7 +1066,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             case .completed:
                 LiveActivityCompat.finishDownload(key: key)
             case .failed:
-                LiveActivityCompat.failDownload(key: key, reason: request.runtime.error ?? "")
+                LiveActivityCompat.failDownload(key: key, reason: request.runtime.error ?? "", cancelled: false)
             case .cancelled:
                 LiveActivityCompat.failDownload(key: key, reason: "", cancelled: true)
             default:
