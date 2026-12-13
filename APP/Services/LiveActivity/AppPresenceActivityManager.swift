@@ -4,6 +4,7 @@ import UIKit
 import os
 
 @MainActor
+@available(iOS 16.1, *)
 final class AppPresenceActivityManager {
     static let shared = AppPresenceActivityManager()
 
