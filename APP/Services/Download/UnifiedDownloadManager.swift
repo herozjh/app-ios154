@@ -405,7 +405,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
             TestFlightDownloadManager.shared.cancelUnifiedDownload(taskID: request.id)
         }
         downloadManager.purgeDownloadArtifacts(downloadId: request.id.uuidString)
-        IslandActivityManager.shared.end(key: islandKey(for: request), removeSnapshot: true)
+        LiveActivityCompat.endDownload(key: islandKey(for: request), removeSnapshot: true)
         IslandIconStore.remove(forKey: islandKey(for: request))
         if let index = downloadRequests.firstIndex(where: { $0.id == request.id }) {
             downloadRequests.remove(at: index)
@@ -455,7 +455,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         request.runtime.isAuthFailure = false
         request.runtime.beginTask(resumeBytes: savedCompletedBytes)
 
-        IslandActivityManager.shared.allowRecreate(key: islandKey(for: request))
+        LiveActivityCompat.allowRecreateDownload(key: islandKey(for: request))
         reportIslandProgress(request)
         syncBackgroundKeepAlive()
 
@@ -885,7 +885,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     func beginTestFlightTask(taskID: UUID) {
         guard let request = downloadRequests.first(where: { $0.id == taskID }) else { return }
         activeDownloads.insert(taskID)
-        IslandActivityManager.shared.allowRecreate(key: islandKey(for: request))
+        LiveActivityCompat.allowRecreateDownload(key: islandKey(for: request))
         reportIslandProgress(request)
         syncBackgroundKeepAlive()
     }
@@ -961,7 +961,7 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
         }
 
         let barDates = Self.islandBarDates(for: request.runtime)
-        IslandActivityManager.shared.start(
+        LiveActivityCompat.startDownload(
             key: islandKey(for: request),
             kind: IslandTaskKind.download,
             title: request.package.name,
@@ -1044,11 +1044,11 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
     }
 
     private func reportIslandFinish(_ request: DownloadRequest) {
-        IslandActivityManager.shared.finish(key: islandKey(for: request), detail: request.package.name)
+        LiveActivityCompat.finishDownload(key: islandKey(for: request), detail: request.package.name)
     }
 
     private func reportIslandFail(_ request: DownloadRequest, cancelled: Bool) {
-        IslandActivityManager.shared.fail(
+        LiveActivityCompat.failDownload(
             key: islandKey(for: request),
             reason: cancelled ? "" : (request.runtime.error ?? ""),
             cancelled: cancelled
@@ -1057,18 +1057,18 @@ class UnifiedDownloadManager: ObservableObject, @unchecked Sendable {
 
     private func reconcileIslandActivities() {
         let keys = Set(downloadRequests.map { islandKey(for: $0) })
-        IslandActivityManager.shared.endOrphanedDownloadActivities(validKeys: keys)
+        LiveActivityCompat.endOrphanedDownloads(validKeys: keys)
 
         for request in downloadRequests {
             let key = islandKey(for: request)
-            guard IslandActivityManager.shared.hasActivity(key: key) else { continue }
+            guard LiveActivityCompat.hasDownloadActivity(key: key) else { continue }
             switch request.runtime.status {
             case .completed:
-                IslandActivityManager.shared.finish(key: key)
+                LiveActivityCompat.finishDownload(key: key)
             case .failed:
-                IslandActivityManager.shared.fail(key: key, reason: request.runtime.error ?? "")
+                LiveActivityCompat.failDownload(key: key, reason: request.runtime.error ?? "")
             case .cancelled:
-                IslandActivityManager.shared.fail(key: key, reason: "", cancelled: true)
+                LiveActivityCompat.failDownload(key: key, reason: "", cancelled: true)
             default:
                 reportIslandProgress(request)
             }
@@ -1859,7 +1859,7 @@ extension UnifiedDownloadManager {
             }
             activeDownloads = validActive
 
-            for request in downloadRequests where IslandActivityManager.shared.hasActivity(key: islandKey(for: request)) {
+            for request in downloadRequests where LiveActivityCompat.hasDownloadActivity(key: islandKey(for: request)) {
                 reportIslandProgress(request)
             }
 
