@@ -48,6 +48,7 @@ final class IslandActivityManager {
     }
 
     private func resolve(_ key: String) -> Activity<IslandAttributes>? {
+        guard #available(iOS 16.2, *) else { return nil }
         if let activity = activities[key] { return activity }
         guard let existing = Activity<IslandAttributes>.activities.first(where: { $0.attributes.taskKey == key }) else {
             return nil
@@ -71,6 +72,7 @@ final class IslandActivityManager {
         progressBarEnd: Date? = nil,
         iconFile: String? = nil
     ) {
+        guard #available(iOS 16.2, *) else { return }
         guard isAuthorized else {
             if !loggedDisabled {
                 loggedDisabled = true
@@ -150,6 +152,7 @@ final class IslandActivityManager {
         progressBarEnd: Date? = nil,
         iconFile: String? = nil
     ) {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = resolve(key) else { return }
 
         let percent = Int((clamp(progress) * 100).rounded())
@@ -202,6 +205,7 @@ final class IslandActivityManager {
     }
 
     func finish(key: String, detail: String = "") {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = resolve(key) else { return }
         dismissed.remove(key)
         log.notice("island finish \(key, privacy: .public)")
@@ -236,6 +240,7 @@ final class IslandActivityManager {
     }
 
     func fail(key: String, reason: String, cancelled: Bool = false) {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = resolve(key) else { return }
         dismissed.remove(key)
         log.notice("island fail \(key, privacy: .public) cancelled=\(cancelled)")
@@ -269,6 +274,7 @@ final class IslandActivityManager {
     }
 
     func end(key: String, removeSnapshot: Bool = false) {
+        guard #available(iOS 16.2, *) else { return }
         dismissed.remove(key)
         observers.removeValue(forKey: key)?.cancel()
         lastPercent.removeValue(forKey: key)
@@ -293,6 +299,7 @@ final class IslandActivityManager {
     }
 
     private func endDuplicateActivities() {
+        guard #available(iOS 16.2, *) else { return }
         var newest: [String: Activity<IslandAttributes>] = [:]
         for activity in Activity<IslandAttributes>.activities {
             let key = activity.attributes.taskKey
@@ -318,6 +325,7 @@ final class IslandActivityManager {
     }
 
     private func adoptExistingActivities() {
+        guard #available(iOS 16.2, *) else { return }
         for activity in Activity<IslandAttributes>.activities {
             let key = activity.attributes.taskKey
             guard !key.isEmpty, activities[key] == nil else { continue }
