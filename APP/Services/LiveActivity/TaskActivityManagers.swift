@@ -15,6 +15,7 @@ final class DecryptActivityManager {
     private let log = Logger(subsystem: "com.pxx917144686.App", category: "island")
 
     private init() {
+        guard #available(iOS 16.2, *) else { return }
         for activity in Activity<DecryptActivityAttributes>.activities {
             let key = activity.attributes.taskKey
             guard !key.isEmpty, activities[key] == nil else { continue }
@@ -43,6 +44,7 @@ final class DecryptActivityManager {
     }
 
     func start(key: String, title: String, step: String, detail: String = "") {
+        guard #available(iOS 16.2, *) else { return }
         guard ActivityAuthorizationInfo().areActivitiesEnabled,
               IslandSettings.shared.isVisible(IslandTaskKind.decrypt) else { return }
         AppPresenceActivityManager.shared.end()
@@ -88,6 +90,7 @@ final class DecryptActivityManager {
     }
 
     func update(key: String, step: String, detail: String = "", entryCount: Int? = nil) {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = activities[key] else { return }
         let count = entryCount ?? activity.content.state.entryCount
         guard lastSteps[key] != step || lastCounts[key] != count || !detail.isEmpty else { return }
@@ -121,6 +124,7 @@ final class DecryptActivityManager {
     }
 
     func finish(key: String, detail: String = "") {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = activities[key] else { return }
         let state = DecryptActivityAttributes.ContentState(
             title: activity.content.state.title,
@@ -157,6 +161,7 @@ final class DecryptActivityManager {
     }
 
     func fail(key: String, reason: String, cancelled: Bool = false) {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = activities[key] else { return }
         let state = DecryptActivityAttributes.ContentState(
             title: activity.content.state.title,
@@ -193,6 +198,7 @@ final class DecryptActivityManager {
     }
 
     func end(key: String) {
+        guard #available(iOS 16.2, *) else { return }
         observers.removeValue(forKey: key)?.cancel()
         lastSteps.removeValue(forKey: key)
         lastCounts.removeValue(forKey: key)
@@ -233,6 +239,7 @@ final class InstallActivityManager {
     private let log = Logger(subsystem: "com.pxx917144686.App", category: "island")
 
     private init() {
+        guard #available(iOS 16.2, *) else { return }
         for activity in Activity<InstallActivityAttributes>.activities {
             let key = activity.attributes.taskKey
             guard !key.isEmpty, activities[key] == nil else { continue }
@@ -260,6 +267,7 @@ final class InstallActivityManager {
     }
 
     func start(key: String, title: String, step: String, detail: String = "") {
+        guard #available(iOS 16.2, *) else { return }
         guard ActivityAuthorizationInfo().areActivitiesEnabled,
               IslandSettings.shared.isVisible(IslandTaskKind.install) else { return }
         AppPresenceActivityManager.shared.end()
@@ -303,6 +311,7 @@ final class InstallActivityManager {
     }
 
     func update(key: String, step: String, detail: String = "") {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = activities[key] else { return }
         guard lastSteps[key] != step || !detail.isEmpty else { return }
         lastSteps[key] = step
@@ -333,6 +342,7 @@ final class InstallActivityManager {
     }
 
     func finish(key: String, detail: String = "") {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = activities[key] else { return }
         let state = InstallActivityAttributes.ContentState(
             title: activity.content.state.title,
@@ -368,6 +378,7 @@ final class InstallActivityManager {
     }
 
     func fail(key: String, reason: String) {
+        guard #available(iOS 16.2, *) else { return }
         guard let activity = activities[key] else { return }
         let state = InstallActivityAttributes.ContentState(
             title: activity.content.state.title,
@@ -403,6 +414,7 @@ final class InstallActivityManager {
     }
 
     func end(key: String) {
+        guard #available(iOS 16.2, *) else { return }
         observers.removeValue(forKey: key)?.cancel()
         lastSteps.removeValue(forKey: key)
         guard let activity = activities.removeValue(forKey: key) else { return }
