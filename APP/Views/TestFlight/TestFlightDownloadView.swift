@@ -285,8 +285,8 @@ struct TestFlightDownloadView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if showsCloseButton {
-                ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if showsCloseButton {
                     Button("back".localized) { dismiss() }
                         .foregroundColor(themeManager.textPrimary)
                 }
@@ -375,8 +375,8 @@ struct TestFlightDownloadView: View {
         .navigationBarTitleDisplayMode(.inline)
         .compatToolbarNavigationBarHidden(!showsNavigationStack)
         .toolbar {
-            if showsCloseButton {
-                ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if showsCloseButton {
                     Button("back".localized) { dismiss() }
                 }
             }
