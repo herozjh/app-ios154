@@ -142,12 +142,9 @@ struct LiquidGlassSweepHost: ViewModifier {
         }
     }
     private func driveBand() {
-        let start = ContinuousClock.now
-        let clock = ContinuousClock()
+        let start = Date()
         func step() {
-            let elapsed = clock.now - start
-            let comps = elapsed.components
-            let secs = Double(comps.seconds) + Double(comps.attoseconds) / 1e18
+            let secs = Date().timeIntervalSince(start)
             let k = min(1, CGFloat(secs / bandDuration))
             progress = 1 - pow(1 - k, 2.4)
             sweepBlur = max(0, 1.5 * pow(1 - k, 1.2))
