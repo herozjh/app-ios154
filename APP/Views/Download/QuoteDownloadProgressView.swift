@@ -152,7 +152,7 @@ struct QuoteDownloadProgressView: View {
                         .foregroundStyle(color)
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
-                        .contentTransition(.numericText())
+                        .compatNumericTextTransition(0)
                     if let trendSymbol {
                         Image(systemName: trendSymbol)
                             .font(.system(size: 9, weight: .bold))
@@ -169,7 +169,7 @@ struct QuoteDownloadProgressView: View {
                     .monospacedDigit()
                     .foregroundStyle(color)
                     .lineLimit(1)
-                    .contentTransition(.numericText())
+                    .compatNumericTextTransition(0)
             }
         }
         .animation(.linear(duration: 0.1), value: headline)
