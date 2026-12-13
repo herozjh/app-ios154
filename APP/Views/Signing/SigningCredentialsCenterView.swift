@@ -134,7 +134,7 @@ struct SigningCredentialsCenterView: View {
     @AppStorage("signingDeviceUDID") private var currentDeviceUDID = ""
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack {
                 LiquidGlassBackdrop()
                     .environmentObject(themeManager)
@@ -228,8 +228,8 @@ struct SigningCredentialsCenterView: View {
         .sheet(item: $shareFile) { file in
             ActivityView(items: [file.url])
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        .compatPresentationDetents([.large])
+        .compatPresentationDragIndicator(.visible)
         .onAppear {
             if store.certificates.isEmpty, !store.profiles.isEmpty {
                 tab = .profiles
