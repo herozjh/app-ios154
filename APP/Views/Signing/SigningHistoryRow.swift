@@ -148,7 +148,7 @@ struct SigningHistoryRow: View {
         .liquidGlassSurface(cornerRadius: 9, clear: true, live: true, interactive: false)
         .animation(.easeOut(duration: 0.22), value: icon)
         .onAppear(perform: loadIcon)
-        .onChange(of: options.record.outputName) { _, _ in
+        .onChange(of: options.record.outputName) { _ in
             icon = nil
             loadIcon()
         }
