@@ -24,7 +24,7 @@ struct TestFlightDownloadView: View {
     var body: some View {
         Group {
             if showsNavigationStack {
-                NavigationStack { content }
+                CompatNavigationStack { content }
             } else {
                 content
             }
@@ -292,7 +292,7 @@ struct TestFlightDownloadView: View {
                 }
             }
         }
-        .onChange(of: manager.requiresCode) { _, required in
+        .onChange(of: manager.requiresCode) { required in
             if required {
                 code = ""
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focusTag = 2 }
@@ -373,7 +373,7 @@ struct TestFlightDownloadView: View {
         .modifier(FastScrollEnvironment(tracker: scrollTracker))
         .navigationTitle("TestFlight")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(showsNavigationStack ? .visible : .hidden, for: .navigationBar)
+        .compatToolbarNavigationBarHidden(!showsNavigationStack)
         .toolbar {
             if showsCloseButton {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -522,7 +522,7 @@ struct TestFlightDownloadView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 6)
-                    ShareLink(item: url) {
+                    CompatShareLink(item: url) {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .simultaneousGesture(TapGesture().onEnded {
@@ -665,7 +665,7 @@ private struct TestFlightBuildsSheet: View {
     @State private var downloadedBuildIDs: Set<String> = []
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack {
                 LiquidGlassBackdrop()
                     .environmentObject(themeManager)
