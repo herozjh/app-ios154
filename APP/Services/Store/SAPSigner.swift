@@ -213,7 +213,7 @@ final class SAPSigner: NSObject, ObservableObject, WKNavigationDelegate, WKScrip
     private func executeAttempt(title: String, script: String, arguments: [String: Any], timeoutSeconds: UInt64 = 180, reuseRuntime: Bool = true) async throws -> String {
         while operationID != nil {
             try Task.checkCancellation()
-            try await Task.sleep(for: .milliseconds(150))
+            try await Task.sleep(nanoseconds: 150_000_000)
         }
         let id = UUID(); operationID = id; terminalError = nil
         let revision = cacheRevision
