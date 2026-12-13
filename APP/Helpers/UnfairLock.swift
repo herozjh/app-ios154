@@ -2,7 +2,7 @@ import Foundation
 import os
 
 final class UnfairLock {
-    private let storage = OSAllocatedUnfairLock()
+    private let storage = CompatUnfairLock()
 
     func lock() {
         storage.lock()
