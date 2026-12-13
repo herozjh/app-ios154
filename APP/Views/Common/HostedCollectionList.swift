@@ -47,11 +47,19 @@ struct HostedCollectionList<Item: Identifiable, Row: View>: UIViewRepresentable 
             cell.contentView.backgroundColor = .clear
             cell.backgroundView = nil
             cell.selectedBackgroundView = nil
-            cell.contentConfiguration = UIHostingConfiguration {
-                coordinator?.row(box.value)
-            }
-            .margins(.all, 0)
-            .background(.clear)
+            // iOS 15-compatible hosting: embed a UIHostingController's view.
+            for subview in cell.contentView.subviews { subview.removeFromSuperview() }
+            guard let coordinator else { return }
+            let hosting = UIHostingController(rootView: coordinator.row(box.value))
+            hosting.view.backgroundColor = .clear
+            hosting.view.translatesAutoresizingMaskIntoConstraints = false
+            cell.contentView.addSubview(hosting.view)
+            NSLayoutConstraint.activate([
+                hosting.view.leadingAnchor.constraint(equalTo: cell.contentView.leadingAnchor),
+                hosting.view.trailingAnchor.constraint(equalTo: cell.contentView.trailingAnchor),
+                hosting.view.topAnchor.constraint(equalTo: cell.contentView.topAnchor),
+                hosting.view.bottomAnchor.constraint(equalTo: cell.contentView.bottomAnchor),
+            ])
         }
         context.coordinator.registration = registration
 
