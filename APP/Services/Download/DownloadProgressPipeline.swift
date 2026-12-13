@@ -1,4 +1,3 @@
-import AsyncAlgorithms
 import Foundation
 
 struct DownloadProgressSample: Sendable {
@@ -6,7 +5,7 @@ struct DownloadProgressSample: Sendable {
     var totalBytes: Int64
     var activeConnections: Int
     var generation: UInt64
-    var timestamp: ContinuousClock.Instant
+    var timestamp: Date
 }
 
 struct DownloadProgressState: Sendable {
@@ -16,7 +15,7 @@ struct DownloadProgressState: Sendable {
     var speed: Double = 0
     var generation: UInt64 = 0
     var lastBytes: Int64 = 0
-    var lastTimestamp: ContinuousClock.Instant?
+    var lastTimestamp: Date?
 
     mutating func accumulate(_ sample: DownloadProgressSample) {
         if sample.generation != generation {
@@ -25,11 +24,9 @@ struct DownloadProgressState: Sendable {
             lastBytes = sample.bytes
             lastTimestamp = sample.timestamp
         } else if let lastTimestamp {
-            let elapsed = lastTimestamp.duration(to: sample.timestamp)
-            let seconds = Double(elapsed.components.seconds)
-                + Double(elapsed.components.attoseconds) / 1e18
-            if seconds > 0 {
-                let instant = Double(sample.bytes - lastBytes) / seconds
+            let elapsed = sample.timestamp.timeIntervalSince(lastTimestamp)
+            if elapsed > 0 {
+                let instant = Double(sample.bytes - lastBytes) / elapsed
                 speed = speed == 0 ? instant : instant * 0.25 + speed * 0.75
                 lastBytes = sample.bytes
                 self.lastTimestamp = sample.timestamp
@@ -69,30 +66,25 @@ final class DownloadProgressPipeline: @unchecked Sendable {
 
     init(
         downloadId: String,
-        interval: Duration = .milliseconds(100),
+        intervalMilliseconds: Double = 100,
         handler: @escaping @Sendable (DownloadProgress) -> Void
     ) {
         let (stream, continuation) = AsyncStream<DownloadProgressSample>.makeStream(
             bufferingPolicy: .bufferingNewest(1)
         )
         self.continuation = continuation
+        let interval = max(0.001, intervalMilliseconds) / 1000.0
         self.task = Task {
-            let sequence = stream
-                ._throttle(for: interval, latest: true)
-                .removeDuplicates { previous, next in
-                    previous.bytes == next.bytes
-                        && previous.totalBytes == next.totalBytes
-                        && previous.activeConnections == next.activeConnections
-                        && previous.generation == next.generation
+            var state = DownloadProgressState()
+            var lastEmit = Date.distantPast
+            for await sample in stream {
+                state.accumulate(sample)
+                let now = Date()
+                let elapsed = now.timeIntervalSince(lastEmit)
+                if elapsed >= interval {
+                    handler(state.progress(downloadId: downloadId))
+                    lastEmit = now
                 }
-                .reductions(into: DownloadProgressState()) { state, sample in
-                    state.accumulate(sample)
-                }
-                .map { state in
-                    state.progress(downloadId: downloadId)
-                }
-            for await progress in sequence {
-                handler(progress)
             }
         }
     }
@@ -111,7 +103,7 @@ final class DownloadProgressPipeline: @unchecked Sendable {
                 totalBytes: totalBytes,
                 activeConnections: activeConnections,
                 generation: currentGeneration,
-                timestamp: ContinuousClock().now
+                timestamp: Date()
             )
         )
     }
