@@ -3,6 +3,7 @@ import Foundation
 import os
 
 @MainActor
+@available(iOS 16.1, *)
 final class IslandActivityManager {
     static let shared = IslandActivityManager()
 
